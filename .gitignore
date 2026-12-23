@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# IDE and editor config
+.vscode/
+.idea/
+*.swp
+
+# Logs
+*.log

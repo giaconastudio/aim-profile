@@ -1,0 +1,240 @@
+/* ==========================================================
+   1. Colors
+   Every color on the page is defined here. Change one once
+   and it updates everywhere.
+   ========================================================== */
+:root {
+  --background: #0F172A;  /* deep navy */
+  --surface: #1E293B;     /* lighter blue: header gradient, cards, fields */
+  --border: #64748B;      /* slate: field borders */
+  --text: #E2E8F0;        /* soft off-white */
+  --accent: #4EC0B2;      /* soft teal: #5EEAD4 at 80% over the navy */
+  --glow: rgb(78 192 178 / 0.35); /* the teal accent, see-through */
+
+  color-scheme: dark; /* dark scrollbars and dropdown menus */
+}
+
+/* ==========================================================
+   2. Page layout
+   Phones: full width with light padding.
+   Wider screens: see section 12.
+   ========================================================== */
+body {
+  margin: 0;
+  padding: 1.5rem 1rem;
+  background-color: var(--background);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+/* ==========================================================
+   3. Headings
+   ========================================================== */
+h1,
+h2 {
+  color: var(--accent);
+  font-family: "Space Grotesk", system-ui, sans-serif;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 {
+  margin: 0 0 0.5rem;
+  font-size: 2.5rem;
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+/* ==========================================================
+   4. Header
+   The gradient runs from navy (top left) to lighter blue.
+   ========================================================== */
+header {
+  padding: 2.5rem 2rem;
+  border-radius: 1rem;
+  background: linear-gradient(135deg, var(--background), var(--surface));
+}
+
+header p {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+/* ==========================================================
+   5. Navigation
+   Phones: flexbox stacks the links, one per line.
+   Wider screens: they become a row (section 12).
+   ========================================================== */
+nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start; /* links stay as wide as their text */
+  gap: 1rem;
+  margin: 2rem 0 4rem;
+}
+
+/* ==========================================================
+   6. Links
+   ========================================================== */
+a {
+  color: var(--text);
+  text-underline-offset: 0.25rem;
+}
+
+a:hover {
+  color: var(--accent);
+}
+
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* ==========================================================
+   7. Sections
+   ========================================================== */
+section {
+  margin-bottom: 4rem;
+}
+
+section p {
+  margin: 0 0 1.5rem;
+}
+
+/* ==========================================================
+   8. Skills cards
+   Phones: 1 column. Wider screens: 3 columns (section 12).
+   ========================================================== */
+.skills {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.skills li {
+  padding: 1.25rem 1rem;
+  border: 1px solid transparent; /* holds the space so nothing shifts on hover */
+  border-radius: 0.75rem;
+  background-color: var(--surface);
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+/* On hover, the card lifts and its border fades to soft teal */
+.skills li:hover {
+  transform: translateY(-0.25rem);
+  border-color: var(--glow);
+}
+
+/* Skip the lift for visitors who ask their device for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .skills li:hover {
+    transform: none;
+  }
+}
+
+/* ==========================================================
+   9. Contact form
+   ========================================================== */
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 600;
+}
+
+input,
+select,
+textarea {
+  box-sizing: border-box; /* count padding and border inside the 100% */
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  background-color: var(--surface);
+  color: var(--text);
+  font: inherit; /* form fields don't inherit the page font by default */
+}
+
+textarea {
+  resize: vertical;
+}
+
+::placeholder {
+  color: var(--text);
+  opacity: 0.7;
+}
+
+/* The teal glow when you click or tab into a field:
+   a crisp outline, plus a soft blurred shadow around it */
+input:focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid var(--accent);
+  box-shadow: 0 0 1rem 0.25rem var(--glow);
+}
+
+/* ==========================================================
+   10. Submit button
+   ========================================================== */
+button {
+  padding: 0.75rem 1.5rem;
+  border: 0;
+  border-radius: 0.5rem;
+  background-color: var(--accent);
+  color: var(--background);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button:hover {
+  background-color: var(--text);
+}
+
+button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 3px;
+}
+
+/* ==========================================================
+   11. Footer
+   ========================================================== */
+footer {
+  padding-top: 2rem;
+  border-top: 1px solid var(--surface);
+}
+
+footer p {
+  margin: 0;
+}
+
+/* ==========================================================
+   12. RESPONSIVE: larger screens (768px and wider)
+   Everything above is the phone version. These rules override
+   it on tablets and desktops, so keep this block last.
+   ========================================================== */
+@media (min-width: 768px) {
+  /* Centered column with readable line lengths */
+  body {
+    max-width: 65ch;
+    margin: 0 auto;
+    padding: 3rem 1.5rem;
+  }
+
+  /* Links in a horizontal row */
+  nav {
+    flex-direction: row;
+    gap: 2rem;
+  }
+
+  /* Skills in 3 columns */
+  .skills {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
