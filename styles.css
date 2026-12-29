@@ -106,10 +106,12 @@ section p {
 }
 
 /* ==========================================================
-   8. Skills cards
-   Phones: 1 column. Wider screens: 3 columns (section 12).
+   8. Skills and project cards
+   Phones: 1 column. Wider screens: 3 columns for skills,
+   2 for projects (section 12).
    ========================================================== */
-.skills {
+.skills,
+.projects {
   display: grid;
   grid-template-columns: 1fr;
   gap: 1rem;
@@ -118,7 +120,91 @@ section p {
   list-style: none;
 }
 
-.skills li {
+/* Project cards: leave room on the right for the delete button */
+.projects li {
+  position: relative;
+  padding-right: 3rem;
+  overflow-wrap: anywhere; /* long words wrap instead of spilling out */
+}
+
+.projects h3 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+  line-height: 1.2;
+}
+
+.projects p {
+  margin: 0;
+}
+
+/* The "×" in the card's top right corner */
+.delete-project {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  background: none;
+  color: var(--text);
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.delete-project:hover {
+  background: none;
+  color: var(--accent);
+}
+
+/* "display: grid" above would otherwise override the hidden attribute */
+.skills[hidden] {
+  display: none;
+}
+
+/* Heading on the left, show/hide button on the right */
+.skills-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.skills-header h2 {
+  margin: 0;
+}
+
+/* Plain text and chevron, without the solid button background */
+#skills-toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  background: none;
+  color: var(--accent);
+}
+
+#skills-toggle:hover {
+  color: var(--text);
+}
+
+/* Points down when the skills are open, right when they're closed */
+.chevron {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s ease;
+}
+
+#skills-toggle[aria-expanded="false"] .chevron {
+  transform: rotate(-90deg);
+}
+
+.skills li,
+.projects li {
   padding: 1.25rem 1rem;
   border: 1px solid transparent; /* holds the space so nothing shifts on hover */
   border-radius: 0.75rem;
@@ -127,15 +213,21 @@ section p {
 }
 
 /* On hover, the card lifts and its border fades to soft teal */
-.skills li:hover {
+.skills li:hover,
+.projects li:hover {
   transform: translateY(-0.25rem);
   border-color: var(--glow);
 }
 
 /* Skip the lift for visitors who ask their device for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .skills li:hover {
+  .skills li:hover,
+  .projects li:hover {
     transform: none;
+  }
+
+  .chevron {
+    transition: none;
   }
 }
 
@@ -163,6 +255,14 @@ textarea {
 
 textarea {
   resize: vertical;
+}
+
+/* Live character count under the message field */
+#message-count {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  text-align: right;
 }
 
 ::placeholder {
@@ -236,5 +336,10 @@ footer p {
   /* Skills in 3 columns */
   .skills {
     grid-template-columns: repeat(3, 1fr);
+  }
+
+  /* Projects in 2 columns, since their text is longer */
+  .projects {
+    grid-template-columns: repeat(2, 1fr);
   }
 }

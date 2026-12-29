@@ -19,6 +19,7 @@
   <nav>
     <a href="#about">About</a>
     <a href="#skills">Skills</a>
+    <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
   </nav>
 
@@ -29,14 +30,39 @@
     </section>
 
     <section id="skills">
-      <h2>Skills</h2>
-      <ul class="skills">
+      <div class="skills-header">
+        <h2>Skills</h2>
+        <button type="button" id="skills-toggle" aria-expanded="true" aria-controls="skills-list">
+          <span id="skills-toggle-text">Hide Skills</span>
+          <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </button>
+      </div>
+      <ul class="skills" id="skills-list">
         <li>B2B sales</li>
         <li>Startup leadership</li>
         <li>Product planning</li>
         <li>AI prompting</li>
         <li>HTML basics</li>
       </ul>
+    </section>
+
+    <section id="projects">
+      <h2>Projects</h2>
+      <form id="project-form">
+        <p>
+          <label for="project-name">Project name</label>
+          <input type="text" id="project-name" autocomplete="off" required>
+        </p>
+        <p>
+          <label for="project-description">Description</label>
+          <input type="text" id="project-description" autocomplete="off" required>
+        </p>
+        <p>
+          <button type="submit">Add Project</button>
+        </p>
+      </form>
+      <!-- Cards are added here by renderProjects() -->
+      <ul class="projects" id="projects-list"></ul>
     </section>
 
     <section id="contact">
@@ -64,7 +90,8 @@
         </p>
         <p>
           <label for="message">Message</label>
-          <textarea id="message" name="message" rows="6" placeholder="What can I help you with?" required></textarea>
+          <textarea id="message" name="message" rows="6" placeholder="What can I help you with?" aria-describedby="message-count" required></textarea>
+          <span id="message-count">0 characters</span>
         </p>
         <p>
           <button type="submit">Send message</button>
@@ -88,6 +115,89 @@
     } else {
       greeting.textContent = "Good evening";
     }
+
+    const skillsToggle = document.getElementById("skills-toggle");
+    const skillsToggleText = document.getElementById("skills-toggle-text");
+    const skillsList = document.getElementById("skills-list");
+
+    skillsToggle.addEventListener("click", () => {
+      skillsList.hidden = !skillsList.hidden;
+      skillsToggleText.textContent = skillsList.hidden ? "Show Skills" : "Hide Skills";
+      skillsToggle.setAttribute("aria-expanded", String(!skillsList.hidden)); // also turns the chevron (styles.css)
+    });
+
+    const message = document.getElementById("message");
+    const messageCount = document.getElementById("message-count");
+
+    const updateCount = () => {
+      const count = message.value.length;
+      messageCount.textContent = count === 1 ? "1 character" : `${count} characters`;
+    };
+
+    message.addEventListener("input", updateCount); // runs on typing, pasting and deleting
+    updateCount(); // in case the browser refilled the field on reload
+
+    const projects = [
+      {
+        name: "Reslink",
+        description: "A video-pitch platform that helps job seekers stand out."
+      },
+      {
+        name: "AI Field Notes",
+        description: "A weekly write-up of what I'm learning in my AI program."
+      }
+    ];
+
+    const projectForm = document.getElementById("project-form");
+    const projectName = document.getElementById("project-name");
+    const projectDescription = document.getElementById("project-description");
+    const projectsList = document.getElementById("projects-list");
+
+    // Clears the list, then builds one card per project in the array
+    function renderProjects() {
+      projectsList.innerHTML = "";
+
+      projects.forEach((project, index) => {
+        const card = document.createElement("li");
+
+        // textContent (not innerHTML) so typed text is never run as code
+        const title = document.createElement("h3");
+        title.textContent = project.name;
+
+        const description = document.createElement("p");
+        description.textContent = project.description;
+
+        const deleteButton = document.createElement("button");
+        deleteButton.type = "button";
+        deleteButton.className = "delete-project";
+        deleteButton.textContent = "×";
+        deleteButton.setAttribute("aria-label", `Delete ${project.name}`);
+        deleteButton.addEventListener("click", () => {
+          projects.splice(index, 1);
+          renderProjects();
+        });
+
+        card.append(title, description, deleteButton);
+        projectsList.append(card);
+      });
+    }
+
+    projectForm.addEventListener("submit", (e) => {
+      e.preventDefault(); // stop the page from reloading
+
+      const newProject = {
+        name: projectName.value.trim(),
+        description: projectDescription.value.trim()
+      };
+      if (!newProject.name || !newProject.description) return; // only spaces typed
+
+      projects.push(newProject);
+      renderProjects();
+      projectForm.reset();
+      projectName.focus();
+    });
+
+    renderProjects();
   </script>
 </body>
 </html>
