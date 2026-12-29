@@ -11,6 +11,7 @@
 </head>
 <body>
   <header>
+    <h2 id="greeting"></h2>
     <h1>Dom Giacona</h1>
     <p>Founder of Reslink, learning to build and implement AI tools.</p>
   </header>
@@ -75,5 +76,18 @@
   <footer>
     <p><small>&copy; 2026 Dom Giacona. All rights reserved.</small></p>
   </footer>
+
+  <script>
+    const hour = new Date().getHours(); // 0-23, in the visitor's local time
+    const greeting = document.getElementById("greeting");
+
+    if (hour < 12) {
+      greeting.textContent = "Good morning";
+    } else if (hour < 17) {
+      greeting.textContent = "Good afternoon";
+    } else {
+      greeting.textContent = "Good evening";
+    }
+  </script>
 </body>
 </html>
