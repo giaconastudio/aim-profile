@@ -120,6 +120,18 @@ section p {
   list-style: none;
 }
 
+.skills li {
+  overflow-wrap: anywhere; /* long words wrap instead of spilling out */
+}
+
+/* The level, on its own line under the skill name */
+.skill-level {
+  display: block;
+  color: var(--accent);
+  font-size: 0.875rem;
+  text-transform: capitalize;
+}
+
 /* Project cards: leave room on the right for the delete button */
 .projects li {
   position: relative;
@@ -156,9 +168,34 @@ section p {
   color: var(--accent);
 }
 
-/* "display: grid" above would otherwise override the hidden attribute */
-.skills[hidden] {
-  display: none;
+/* Filter buttons above the skills. The active one keeps the
+   teal button background (section 10); the others are dimmed. */
+.skill-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.skill-filters button {
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  transition: all 0.3s ease; /* fades the highlight between buttons */
+}
+
+.skill-filters button[aria-pressed="false"] {
+  background-color: var(--surface);
+  color: var(--text);
+}
+
+.skill-filters button[aria-pressed="false"]:hover {
+  color: var(--accent);
+}
+
+/* "Showing 3 of 7 skills" */
+#skills-count {
+  margin: 1rem 0 0;
+  font-size: 0.875rem;
 }
 
 /* Heading on the left, show/hide button on the right */
@@ -331,6 +368,24 @@ footer p {
   nav {
     flex-direction: row;
     gap: 2rem;
+  }
+
+  /* Skill name, level and Add button side by side */
+  #skill-form {
+    display: flex;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  #skill-form p:first-child {
+    flex: 1; /* the name field takes the leftover space */
+  }
+
+  /* Same height for all three, so the labels line up */
+  #skill-form input,
+  #skill-form select,
+  #skill-form button {
+    height: 3.25rem;
   }
 
   /* Skills in 3 columns */

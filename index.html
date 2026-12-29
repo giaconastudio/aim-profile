@@ -32,18 +32,40 @@
     <section id="skills">
       <div class="skills-header">
         <h2>Skills</h2>
-        <button type="button" id="skills-toggle" aria-expanded="true" aria-controls="skills-list">
+        <button type="button" id="skills-toggle" aria-expanded="true" aria-controls="skills-panel">
           <span id="skills-toggle-text">Hide Skills</span>
           <svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
         </button>
       </div>
-      <ul class="skills" id="skills-list">
-        <li>B2B sales</li>
-        <li>Startup leadership</li>
-        <li>Product planning</li>
-        <li>AI prompting</li>
-        <li>HTML basics</li>
-      </ul>
+      <form id="skill-form">
+        <p>
+          <label for="skill-name">Skill name</label>
+          <input type="text" id="skill-name" autocomplete="off" required>
+        </p>
+        <p>
+          <label for="skill-level">Level</label>
+          <select id="skill-level">
+            <option value="learning">Learning</option>
+            <option value="practicing">Practicing</option>
+            <option value="confident">Confident</option>
+          </select>
+        </p>
+        <p>
+          <button type="submit">Add</button>
+        </p>
+      </form>
+      <!-- Everything in this panel is shown or hidden by the toggle -->
+      <div id="skills-panel">
+        <div class="skill-filters" id="skill-filters" role="group" aria-label="Filter skills by level">
+          <button type="button" data-level="all" aria-pressed="true">All</button>
+          <button type="button" data-level="learning" aria-pressed="false">Learning</button>
+          <button type="button" data-level="practicing" aria-pressed="false">Practicing</button>
+          <button type="button" data-level="confident" aria-pressed="false">Confident</button>
+        </div>
+        <!-- Skills are added here by renderSkills() -->
+        <ul class="skills" id="skills-list"></ul>
+        <p id="skills-count" role="status"></p>
+      </div>
     </section>
 
     <section id="projects">
@@ -105,6 +127,15 @@
   </footer>
 
   <script>
+    // level is "learning", "practicing" or "confident"
+    const skills = [
+      { name: "B2B sales", level: "confident" },
+      { name: "Startup leadership", level: "confident" },
+      { name: "Product planning", level: "practicing" },
+      { name: "AI prompting", level: "practicing" },
+      { name: "HTML basics", level: "learning" }
+    ];
+
     const hour = new Date().getHours(); // 0-23, in the visitor's local time
     const greeting = document.getElementById("greeting");
 
@@ -118,13 +149,85 @@
 
     const skillsToggle = document.getElementById("skills-toggle");
     const skillsToggleText = document.getElementById("skills-toggle-text");
+    const skillsPanel = document.getElementById("skills-panel");
     const skillsList = document.getElementById("skills-list");
+    const skillsCount = document.getElementById("skills-count");
+    const filterButtons = document.querySelectorAll("#skill-filters button");
+
+    function setSkillsHidden(hidden) {
+      skillsPanel.hidden = hidden;
+      skillsToggleText.textContent = hidden ? "Show Skills" : "Hide Skills";
+      skillsToggle.setAttribute("aria-expanded", String(!hidden)); // also turns the chevron (styles.css)
+    }
 
     skillsToggle.addEventListener("click", () => {
-      skillsList.hidden = !skillsList.hidden;
-      skillsToggleText.textContent = skillsList.hidden ? "Show Skills" : "Hide Skills";
-      skillsToggle.setAttribute("aria-expanded", String(!skillsList.hidden)); // also turns the chevron (styles.css)
+      setSkillsHidden(!skillsPanel.hidden);
     });
+
+    const skillForm = document.getElementById("skill-form");
+    const skillName = document.getElementById("skill-name");
+    const skillLevel = document.getElementById("skill-level");
+
+    let activeFilter = "all"; // "all" or one of the levels
+
+    // Clears the list, then builds one <li> per skill that matches the filter
+    function renderSkills() {
+      skillsList.innerHTML = "";
+
+      // filter() returns a new array, so the full skills array is never changed
+      const visibleSkills = skills.filter((skill) => activeFilter === "all" || skill.level === activeFilter);
+
+      visibleSkills.forEach((skill) => {
+        const item = document.createElement("li");
+
+        // textContent (not innerHTML) so typed text is never run as code
+        const name = document.createElement("span");
+        name.textContent = skill.name;
+
+        const level = document.createElement("span");
+        level.className = "skill-level";
+        level.textContent = skill.level;
+
+        item.append(name, level);
+        skillsList.append(item);
+      });
+
+      skillsCount.textContent = `Showing ${visibleSkills.length} of ${skills.length} skills`;
+    }
+
+    function setFilter(level) {
+      activeFilter = level;
+      filterButtons.forEach((button) => {
+        button.setAttribute("aria-pressed", String(button.dataset.level === level)); // also sets the highlight (styles.css)
+      });
+      renderSkills();
+    }
+
+    filterButtons.forEach((button) => {
+      button.addEventListener("click", () => setFilter(button.dataset.level));
+    });
+
+    skillForm.addEventListener("submit", (e) => {
+      e.preventDefault(); // stop the page from reloading
+
+      const newSkill = {
+        name: skillName.value.trim(),
+        level: skillLevel.value
+      };
+      if (!newSkill.name) return; // only spaces typed
+
+      skills.push(newSkill);
+      if (activeFilter !== newSkill.level) {
+        setFilter("all"); // the current filter would hide the new skill
+      } else {
+        renderSkills();
+      }
+      setSkillsHidden(false); // if the list was hidden, open it to show the new skill
+      skillForm.reset();
+      skillName.focus();
+    });
+
+    renderSkills();
 
     const message = document.getElementById("message");
     const messageCount = document.getElementById("message-count");
