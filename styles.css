@@ -54,9 +54,15 @@ h2 {
    The gradient runs from navy (top left) to lighter blue.
    ========================================================== */
 header {
+  margin-bottom: 3rem;
   padding: 2.5rem 2rem;
   border-radius: 1rem;
   background: linear-gradient(135deg, var(--background), var(--surface));
+}
+
+/* About and Projects: the title is the only thing in the header */
+header h1:last-child {
+  margin-bottom: 0;
 }
 
 header p {
@@ -66,15 +72,26 @@ header p {
 
 /* ==========================================================
    5. Navigation
-   Phones: flexbox stacks the links, one per line.
-   Wider screens: they become a row (section 12).
+   A row of links at the top of every page. The current page's
+   link has aria-current="page" in the HTML, which turns it teal.
    ========================================================== */
 nav {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start; /* links stay as wide as their text */
-  gap: 1rem;
-  margin: 2rem 0 4rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+}
+
+nav a {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+nav a[aria-current="page"] {
+  background-color: var(--accent);
+  color: var(--background);
 }
 
 /* ==========================================================
@@ -362,12 +379,6 @@ footer p {
     max-width: 65ch;
     margin: 0 auto;
     padding: 3rem 1.5rem;
-  }
-
-  /* Links in a horizontal row */
-  nav {
-    flex-direction: row;
-    gap: 2rem;
   }
 
   /* Skill name, level and Add button side by side */
