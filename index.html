@@ -137,7 +137,8 @@
     message.addEventListener("input", updateCount); // runs on typing, pasting and deleting
     updateCount(); // in case the browser refilled the field on reload
 
-    const projects = [
+    // Shown on a first visit, before anything has been saved
+    const defaultProjects = [
       {
         name: "Reslink",
         description: "A video-pitch platform that helps job seekers stand out."
@@ -147,6 +148,27 @@
         description: "A weekly write-up of what I'm learning in my AI program."
       }
     ];
+
+    // Reads the saved projects, or uses the defaults if there are none
+    function loadProjects() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("projects"));
+        return Array.isArray(saved) ? saved : defaultProjects;
+      } catch {
+        return defaultProjects; // saved data is unreadable or storage is blocked
+      }
+    }
+
+    // localStorage only holds text, so the array is stored as JSON
+    function saveProjects() {
+      try {
+        localStorage.setItem("projects", JSON.stringify(projects));
+      } catch {
+        // storage is full or blocked: the page still works, it just won't save
+      }
+    }
+
+    const projects = loadProjects();
 
     const projectForm = document.getElementById("project-form");
     const projectName = document.getElementById("project-name");
@@ -174,6 +196,7 @@
         deleteButton.setAttribute("aria-label", `Delete ${project.name}`);
         deleteButton.addEventListener("click", () => {
           projects.splice(index, 1);
+          saveProjects();
           renderProjects();
         });
 
@@ -192,6 +215,7 @@
       if (!newProject.name || !newProject.description) return; // only spaces typed
 
       projects.push(newProject);
+      saveProjects();
       renderProjects();
       projectForm.reset();
       projectName.focus();
